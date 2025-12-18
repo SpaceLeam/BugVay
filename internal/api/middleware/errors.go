@@ -35,7 +35,6 @@ func ErrorHandler() gin.HandlerFunc {
 				c.JSON(http.StatusInternalServerError, APIError{
 					Code:    http.StatusInternalServerError,
 					Message: "Internal server error",
-					Details: err.Error(),
 				})
 			}
 		}
