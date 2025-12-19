@@ -32,10 +32,15 @@ func ErrorHandler() gin.HandlerFunc {
 					Message: err.Error(),
 				})
 			default:
+				details := ""
+				if gin.Mode() != gin.ReleaseMode {
+					details = err.Error()
+				}
+
 				c.JSON(http.StatusInternalServerError, APIError{
 					Code:    http.StatusInternalServerError,
 					Message: "Internal server error",
-					Details: err.Error(),
+					Details: details,
 				})
 			}
 		}
