@@ -23,6 +23,7 @@ func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Clie
 	r.Use(gin.Logger())
 	r.Use(gin.Recovery())
 	r.Use(middleware.ErrorHandler())
+	r.Use(middleware.RateLimit(10, 20)) // 10 rps, burst of 20
 
 	// CORS
 	r.Use(cors.New(cors.Config{
