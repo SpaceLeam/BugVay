@@ -16,7 +16,7 @@ type Router struct {
 	engine *gin.Engine
 }
 
-func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Client) *Router {
+func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Client, authToken string) *Router {
 	r := gin.New()
 
 	// Global middleware
@@ -48,6 +48,7 @@ func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Clie
 
 	// API v1 routes
 	v1 := r.Group("/api/v1")
+	v1.Use(middleware.AuthMiddleware(authToken))
 	{
 		// Programs
 		programs := v1.Group("/programs")

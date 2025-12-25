@@ -46,7 +46,7 @@ func main() {
 	log.Println("✓ Connected to Redis (Asynq)")
 
 	// Initialize API router
-	router := api.NewRouter(pg, ch, queueClient)
+	router := api.NewRouter(pg, ch, queueClient, cfg.API.AuthToken)
 
 	// Create HTTP server
 	srv := &http.Server{
