@@ -19,16 +19,19 @@ const (
 
 type Client struct {
 	*asynq.Client
+	inspector *asynq.Inspector
 }
 
 func NewClient(cfg *config.RedisConfig) *Client {
-	client := asynq.NewClient(asynq.RedisClientOpt{
+	redisOpt := asynq.RedisClientOpt{
 		Addr:     cfg.Addr(),
 		Password: cfg.Password,
 		DB:       cfg.DB,
-	})
+	}
+	client := asynq.NewClient(redisOpt)
+	inspector := asynq.NewInspector(redisOpt)
 
-	return &Client{Client: client}
+	return &Client{Client: client, inspector: inspector}
 }
 
 type ScanPayload struct {
@@ -67,8 +70,12 @@ func (c *Client) EnqueueScan(ctx context.Context, scanner string, endpointID int
 }
 
 func (c *Client) GetJobStatus(ctx context.Context, jobID string) (string, error) {
-	// TODO: Query Asynq inspector for job status
-	return "running", nil
+	info, err := c.inspector.GetTaskInfo("default", jobID)
+	if err != nil {
+		return "", fmt.Errorf("get task info: %w", err)
+	}
+
+	return info.State.String(), nil
 }
 
 func NewScanPayload(endpointID int, scanner, url string) ([]byte, error) {
