@@ -17,9 +17,10 @@ type Config struct {
 }
 
 type APIConfig struct {
-	Port string
-	Host string
-	Mode string
+	Port      string
+	Host      string
+	Mode      string
+	AuthToken string
 }
 
 type PostgresConfig struct {
@@ -71,9 +72,10 @@ func Load() (*Config, error) {
 
 	config := &Config{
 		API: APIConfig{
-			Port: getEnv("API_PORT", "8080"),
-			Host: getEnv("API_HOST", "0.0.0.0"),
-			Mode: getEnv("GIN_MODE", "debug"),
+			Port:      getEnv("API_PORT", "8080"),
+			Host:      getEnv("API_HOST", "0.0.0.0"),
+			Mode:      getEnv("GIN_MODE", "debug"),
+			AuthToken: getEnv("API_AUTH_TOKEN", "dev-token-change-me"),
 		},
 		Postgres: PostgresConfig{
 			Host:     getEnv("POSTGRES_HOST", "localhost"),
