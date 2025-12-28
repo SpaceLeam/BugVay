@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/kokuroshesh/bugvay/internal/api/handlers"
 	"github.com/kokuroshesh/bugvay/internal/api/middleware"
+	"github.com/kokuroshesh/bugvay/internal/config"
 	"github.com/kokuroshesh/bugvay/internal/database"
 	"github.com/kokuroshesh/bugvay/internal/queue"
 	"github.com/kokuroshesh/bugvay/internal/services"
@@ -16,7 +17,7 @@ type Router struct {
 	engine *gin.Engine
 }
 
-func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Client) *Router {
+func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Client, cfg *config.APIConfig) *Router {
 	r := gin.New()
 
 	// Global middleware
@@ -48,6 +49,8 @@ func NewRouter(pg *database.PostgresDB, ch *database.ClickHouseDB, q *queue.Clie
 
 	// API v1 routes
 	v1 := r.Group("/api/v1")
+	// Apply authentication middleware
+	v1.Use(middleware.AuthMiddleware(cfg.AuthToken))
 	{
 		// Programs
 		programs := v1.Group("/programs")
