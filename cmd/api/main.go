@@ -45,8 +45,13 @@ func main() {
 	defer queueClient.Close()
 	log.Println("✓ Connected to Redis (Asynq)")
 
+	// Check if auth token is set
+	if cfg.API.AuthToken == "" {
+		log.Fatal("API_AUTH_TOKEN is required but not set")
+	}
+
 	// Initialize API router
-	router := api.NewRouter(pg, ch, queueClient)
+	router := api.NewRouter(pg, ch, queueClient, &cfg.API)
 
 	// Create HTTP server
 	srv := &http.Server{
