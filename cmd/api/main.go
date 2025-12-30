@@ -23,6 +23,11 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
+	// Security check: Ensure API token is configured
+	if cfg.API.AuthToken == "" {
+		log.Fatal("🚨 CRITICAL SECURITY ERROR: API_AUTH_TOKEN is not set. The server will not start without a secure authentication token.")
+	}
+
 	// Connect to Postgres
 	pg, err := database.NewPostgres(&cfg.Postgres)
 	if err != nil {
@@ -46,7 +51,7 @@ func main() {
 	log.Println("✓ Connected to Redis (Asynq)")
 
 	// Initialize API router
-	router := api.NewRouter(pg, ch, queueClient)
+	router := api.NewRouter(pg, ch, queueClient, &cfg.API)
 
 	// Create HTTP server
 	srv := &http.Server{
